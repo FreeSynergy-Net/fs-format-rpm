@@ -1,0 +1,8 @@
+# Changelog
+
+Version = tag.
+
+## 0.0.1
+
+- Working version, only lightly tested, may change. Written with AI help (Claude Sonnet 5.5).
+- First slice (AI-written, Claude Sonnet 5.5, C15; Added): `write(&PackageSpec, &mut dyn Write)` and `file_name`, moved from `fs-blueprint` (`rpm_spec.rs`). Bytes only: no file, no clock (the date is `PackageSpec::source_date`). Tests read the package back with the `rpm` crate: metadata, files, folders, link, config flags, relations, same input = same bytes, other order = same bytes, a refused description writes nothing.
