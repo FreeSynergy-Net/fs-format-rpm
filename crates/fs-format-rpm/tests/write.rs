@@ -17,8 +17,14 @@ fn spec() -> PackageSpec {
         description: "A demo package".into(),
         url: Some("https://example.org/".into()),
         files: vec![
-            SpecFile::dir("/usr/share/fs-demo", 0o755).unwrap(),
-            SpecFile::file("/usr/share/fs-demo/a.txt", b"hello".to_vec(), 0o644, false).unwrap(),
+            SpecFile::dir("/usr/share/freesynergy/fs-demo", 0o755).unwrap(),
+            SpecFile::file(
+                "/usr/share/freesynergy/fs-demo/a.txt",
+                b"hello".to_vec(),
+                0o644,
+                false,
+            )
+            .unwrap(),
             SpecFile::file(
                 "/etc/freesynergy/fs-demo.conf",
                 b"x=1\n".to_vec(),
@@ -99,8 +105,8 @@ fn files_folders_links_and_config_are_in_the_package() {
     let pkg = rpm::Package::open(&path).unwrap();
     let entries = pkg.metadata.get_file_entries().unwrap();
     let find = |p: &str| entries.iter().find(|e| e.path() == Path::new(p));
-    assert!(find("/usr/share/fs-demo/a.txt").is_some());
-    assert!(find("/usr/share/fs-demo").is_some());
+    assert!(find("/usr/share/freesynergy/fs-demo/a.txt").is_some());
+    assert!(find("/usr/share/freesynergy/fs-demo").is_some());
     let link = find("/usr/bin/fs-demo").unwrap();
     assert_eq!(link.linkto(), Some("fs-starter"));
     let conf = find("/etc/freesynergy/fs-demo.conf").unwrap();
@@ -132,7 +138,7 @@ fn the_same_description_in_another_order_gives_the_same_bytes() {
 #[test]
 fn a_description_that_fails_its_own_check_writes_nothing() {
     let mut bad = spec();
-    bad.links = vec![Link::new("/usr/bin/evil", "sh").unwrap()];
+    bad.links = vec![Link::new("/usr/bin/fs-evil", "sh").unwrap()];
     let mut bytes = Vec::new();
     assert!(write(&bad, &mut bytes).is_err());
     assert_eq!(bytes, Vec::<u8>::new(), "nothing is written");

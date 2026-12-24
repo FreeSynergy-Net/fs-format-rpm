@@ -7,3 +7,4 @@ Version = tag.
 - Working version, only lightly tested, may change. Written with AI help (Claude Sonnet 5.5).
 - First slice (AI-written, Claude Sonnet 5.5, C15; Added): `write(&PackageSpec, &mut dyn Write)` and `file_name`, moved from `fs-blueprint` (`rpm_spec.rs`). Bytes only: no file, no clock (the date is `PackageSpec::source_date`). Tests read the package back with the `rpm` crate: metadata, files, folders, link, config flags, relations, same input = same bytes, other order = same bytes, a refused description writes nothing.
 - (24.12.) Tests follow the install roots of `fs-lib-package-spec` (config below `/etc/freesynergy/`).
+- (24.12.) Tests follow the narrowed install roots of `fs-lib-package-spec` (own data below `/usr/share/freesynergy`, command links `fs-*`).
