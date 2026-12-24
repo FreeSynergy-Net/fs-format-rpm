@@ -56,6 +56,8 @@ fn raw() -> PackageSpec {
         }],
         conflicts: vec!["fs-other".into()],
         source_date: 1_700_000_000,
+        kind: fs_lib_package_spec::PackageKind::Data,
+        capability_prefixes: Vec::new(),
     }
 }
 
