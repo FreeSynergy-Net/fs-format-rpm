@@ -19,9 +19,9 @@ fn raw() -> PackageSpec {
         description: "A demo package".into(),
         url: Some("https://example.org/".into()),
         files: vec![
-            SpecFile::dir("/usr/share/freesynergy/fs-demo", 0o755).unwrap(),
+            SpecFile::dir("/usr/share/freesynergy/programs/demo", 0o755).unwrap(),
             SpecFile::file(
-                "/usr/share/freesynergy/fs-demo/a.txt",
+                "/usr/share/freesynergy/programs/demo/a.txt",
                 b"hello".to_vec(),
                 0o644,
                 false,
@@ -56,8 +56,9 @@ fn raw() -> PackageSpec {
         }],
         conflicts: vec!["fs-other".into()],
         source_date: 1_700_000_000,
-        kind: fs_lib_package_spec::PackageKind::Data,
+        kind: fs_lib_package_spec::PackageKind::Program,
         capability_prefixes: Vec::new(),
+        extra_binaries: Vec::new(),
     }
 }
 
@@ -113,8 +114,8 @@ fn files_folders_links_and_config_are_in_the_package() {
     let pkg = rpm::Package::open(&path).unwrap();
     let entries = pkg.metadata.get_file_entries().unwrap();
     let find = |p: &str| entries.iter().find(|e| e.path() == Path::new(p));
-    assert!(find("/usr/share/freesynergy/fs-demo/a.txt").is_some());
-    assert!(find("/usr/share/freesynergy/fs-demo").is_some());
+    assert!(find("/usr/share/freesynergy/programs/demo/a.txt").is_some());
+    assert!(find("/usr/share/freesynergy/programs/demo").is_some());
     let link = find("/usr/bin/fs-demo").unwrap();
     assert_eq!(link.linkto(), Some("fs-starter"));
     let conf = find("/etc/freesynergy/fs-demo.conf").unwrap();
