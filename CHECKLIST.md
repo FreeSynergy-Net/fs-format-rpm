@@ -9,3 +9,4 @@ What is left to complete this repo (English; public, no internal notes).
 - [ ] 24.12. The security entry by NAME in the security list (C12)
 - [ ] 24.12. C16's ruling: kind key `package-description`, declared as DATA (a sheet next to `fs-lib-package-spec`), family `package` in the format graph claims Write; `write_with(tree, out, WriteInput { source_date })` is an additive default method of `Format` (until it exists in the interfaces repo, the plain core `write` stays); the Node to `PackageSpec` step runs the constructors that refuse setuid or writable modes and bad places, and an invalid tree is a `FormatProblem`
 - [ ] 24.12. The kind lists `conflicts` as (name, below); the description holds a plain name list: align one of them
+- [ ] 24.12. Land head: the dependency on `fs-lib-package-spec` is a PATH today; a land head names the registry version only, after the spec is indexed (Advisor3)

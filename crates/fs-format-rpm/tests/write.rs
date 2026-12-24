@@ -19,7 +19,13 @@ fn spec() -> PackageSpec {
         files: vec![
             SpecFile::dir("/usr/share/fs-demo", 0o755).unwrap(),
             SpecFile::file("/usr/share/fs-demo/a.txt", b"hello".to_vec(), 0o644, false).unwrap(),
-            SpecFile::file("/etc/fs-demo.conf", b"x=1\n".to_vec(), 0o644, true).unwrap(),
+            SpecFile::file(
+                "/etc/freesynergy/fs-demo.conf",
+                b"x=1\n".to_vec(),
+                0o644,
+                true,
+            )
+            .unwrap(),
         ],
         links: vec![Link::new("/usr/bin/fs-demo", "fs-starter").unwrap()],
         requires: vec![
@@ -97,7 +103,7 @@ fn files_folders_links_and_config_are_in_the_package() {
     assert!(find("/usr/share/fs-demo").is_some());
     let link = find("/usr/bin/fs-demo").unwrap();
     assert_eq!(link.linkto(), Some("fs-starter"));
-    let conf = find("/etc/fs-demo.conf").unwrap();
+    let conf = find("/etc/freesynergy/fs-demo.conf").unwrap();
     assert!(conf.flags().contains(rpm::FileFlags::CONFIG));
     assert!(conf.flags().contains(rpm::FileFlags::NOREPLACE));
 }
