@@ -4,9 +4,11 @@
 use std::path::Path;
 
 use fs_format_rpm::{file_name, write};
-use fs_lib_package_spec::{Link, Obsolete, PackageSpec, Req, ReqKind, SpecFile};
+use fs_lib_package_spec::{
+    CheckedSpec, Link, Obsolete, PackageSpec, Req, ReqKind, SpecFile, SpecRefusal,
+};
 
-fn spec() -> PackageSpec {
+fn raw() -> PackageSpec {
     PackageSpec {
         name: "fs-demo".into(),
         arch: "noarch".into(),
@@ -58,12 +60,16 @@ fn spec() -> PackageSpec {
 }
 
 /// The package written to a file of a test folder and opened with the reader of the `rpm` crate.
-fn written(spec: &PackageSpec, dir: &tempfile::TempDir) -> std::path::PathBuf {
+fn written(spec: &CheckedSpec, dir: &tempfile::TempDir) -> std::path::PathBuf {
     let mut bytes = Vec::new();
     write(spec, &mut bytes).unwrap();
     let path = dir.path().join(file_name(spec));
     std::fs::write(&path, bytes).unwrap();
     path
+}
+
+fn spec() -> CheckedSpec {
+    raw().checked().unwrap()
 }
 
 fn dir(tag: &str) -> tempfile::TempDir {
@@ -125,21 +131,23 @@ fn the_same_input_gives_the_same_bytes() {
 
 #[test]
 fn the_same_description_in_another_order_gives_the_same_bytes() {
-    let mut shuffled = spec();
+    let mut shuffled = raw();
     shuffled.files.reverse();
     shuffled.requires.reverse();
     let mut a = Vec::new();
     let mut b = Vec::new();
     write(&spec(), &mut a).unwrap();
-    write(&shuffled, &mut b).unwrap();
+    write(&shuffled.checked().unwrap(), &mut b).unwrap();
     assert_eq!(a, b);
 }
 
 #[test]
-fn a_description_that_fails_its_own_check_writes_nothing() {
-    let mut bad = spec();
+fn a_description_that_fails_its_own_check_cannot_reach_the_writer() {
+    let mut bad = raw();
     bad.links = vec![Link::new("/usr/bin/fs-evil", "sh").unwrap()];
-    let mut bytes = Vec::new();
-    assert!(write(&bad, &mut bytes).is_err());
-    assert_eq!(bytes, Vec::<u8>::new(), "nothing is written");
+    // the writer takes a `CheckedSpec`, and only a checked description becomes one
+    assert_eq!(
+        bad.checked().unwrap_err(),
+        SpecRefusal::LinkLeavesThePackage
+    );
 }

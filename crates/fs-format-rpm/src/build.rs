@@ -1,11 +1,11 @@
-//! Pattern: Adapter - the crate `rpm` behind one function: a `PackageSpec` in, the bytes of an RPM out.
+//! Pattern: Adapter - the crate `rpm` behind one function: a `CheckedSpec` in, the bytes of an RPM out.
 
-use fs_lib_package_spec::{PackageSpec, ReqKind};
+use fs_lib_package_spec::{CheckedSpec, ReqKind};
 use rpm::{BuildConfig, Dependency, FileOptions, PackageBuilder};
 
 /// The file name `<name>-<version>-<release>.<arch>.rpm`.
 #[must_use]
-pub fn file_name(spec: &PackageSpec) -> String {
+pub fn file_name(spec: &CheckedSpec) -> String {
     format!(
         "{}-{}-{}.{}.rpm",
         spec.name, spec.version, spec.release, spec.arch
@@ -16,9 +16,8 @@ pub fn file_name(spec: &PackageSpec) -> String {
 /// place, and every time stamp is `source_date`. Owner and group of every file are root (the spec has no field for another).
 ///
 /// # Errors
-/// A text when the spec is refused (`PackageSpec::check`) or the crate refuses a value or `out` fails.
-pub fn write(spec: &PackageSpec, out: &mut dyn std::io::Write) -> Result<(), String> {
-    spec.check().map_err(|x| format!("rpm: {x}"))?;
+/// A text when the crate refuses a value or `out` fails (the spec was checked when the `CheckedSpec` was made).
+pub fn write(spec: &CheckedSpec, out: &mut dyn std::io::Write) -> Result<(), String> {
     let e = |x: rpm::Error| format!("rpm: {x}");
     let mut config = BuildConfig::v4().compression(rpm::CompressionType::Gzip);
     config = config.source_date(spec.source_date);
