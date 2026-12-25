@@ -1,5 +1,6 @@
 //! Pattern: none (test). The RPM written from a `PackageSpec` is read back with the reader of the `rpm` crate (no `rpm` tool needed):
 //! name, version, files, links, relations and the same bytes for the same input.
+#![cfg(feature = "write")]
 
 use std::path::Path;
 
