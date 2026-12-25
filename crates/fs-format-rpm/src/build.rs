@@ -1,6 +1,6 @@
 //! Pattern: Adapter - the crate `rpm` behind one function: a `CheckedSpec` in, the bytes of an RPM out.
 
-use fs_lib_package_spec::{CheckedSpec, ReqKind};
+use fs_lib_package_spec::{CheckedSpec, ReqKind, program_file_place};
 use rpm::{BuildConfig, Dependency, FileOptions, PackageBuilder};
 
 /// The file name `<name>-<version>-<release>.<arch>.rpm`.
@@ -51,6 +51,11 @@ pub fn write(spec: &CheckedSpec, out: &mut dyn std::io::Write) -> Result<(), Str
                 .with_dir_entry(FileOptions::dir(f.dest()).permissions(f.mode()))
                 .map_err(e)?,
             Some(bytes) => {
+                // The program file of a program package: the bytes written are the bytes the check of the spec read (no gap between check and use).
+                if f.dest() == program_file_place(&spec.name) {
+                    spec.verify_program_bytes(bytes)
+                        .map_err(|refusal| format!("rpm: {refusal}"))?;
+                }
                 let o = FileOptions::new(f.dest()).permissions(f.mode());
                 let o = if f.config() {
                     o.config().noreplace()

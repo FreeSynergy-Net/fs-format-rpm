@@ -1,5 +1,8 @@
 //! Pattern: none (test). The RPM written from a `PackageSpec` is read back with the reader of the `rpm` crate (no `rpm` tool needed):
 //! name, version, files, links, relations and the same bytes for the same input.
+#![cfg(feature = "write")]
+
+mod common;
 
 use std::path::Path;
 
@@ -20,6 +23,7 @@ fn raw() -> PackageSpec {
         url: Some("https://example.org/".into()),
         files: vec![
             SpecFile::dir("/usr/share/freesynergy/programs/demo", 0o755).unwrap(),
+            common::program_file("fs-demo", "1.2.3"),
             SpecFile::file(
                 "/usr/share/freesynergy/programs/demo/a.txt",
                 b"hello".to_vec(),
