@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="addon">
+  <id>net.freesynergy.formats.Rpm</id>
+  <name>RPM package</name>
+  <summary>The RPM package file format (Fedora, openSUSE, RHEL) (working version: not released, may change)</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT OR Apache-2.0</project_license>
+  <url type="homepage">https://github.com/FreeSynergy-Net/fs-format-rpm</url>
+  <custom>
+    <value key="fs:kind">format</value>
+    <value key="fs:artifact-format">rpm</value>
+  </custom>
+</component>

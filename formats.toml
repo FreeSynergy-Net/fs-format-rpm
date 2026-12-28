@@ -1,0 +1,17 @@
+# The header lines of the sheet (`format = "fsp/1"` and the role word) follow when the role word of a format sheet is decided with the owner of
+# fs-format-fsp: fsp/1 knows only program and module today, so this file is read by nobody yet.
+
+# RPM package. Magic is the rpm lead 0xED 0xAB 0xEE 0xDB.
+[[formats]]
+media_type = "application/x-rpm"
+endings = ["rpm"]
+reads = true      # the installer reads the package header (name, version, architecture)
+writes = false
+shapes = []       # fills no object kind
+standard = "RPM Package Format (rpm.org; documented in LSB 5.0 and the rpm file format description)"
+open = "Specification"
+open_reason = "Documented file format with a free reference implementation (rpm.org, GPL/LGPL)."
+loses = []
+reads_features = []
+families = ["package"]
+magic = [[0, "edabeedb"]]
