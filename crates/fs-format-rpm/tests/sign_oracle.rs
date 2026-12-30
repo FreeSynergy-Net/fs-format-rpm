@@ -18,12 +18,19 @@
 
 mod signing;
 
+use std::fmt::Write;
+
 use fs_format_rpm::{Limits, SignAsk, read, sign_package};
 use sha2::{Digest, Sha256};
 use signing::{ASK, Oracle, SUMMARY, TestSigner, replaced, unsigned};
 
 fn hex(bytes: &[u8]) -> String {
-    bytes.iter().map(|octet| format!("{octet:02x}")).collect()
+    bytes
+        .iter()
+        .fold(String::with_capacity(bytes.len() * 2), |mut text, octet| {
+            let _ = write!(text, "{octet:02x}");
+            text
+        })
 }
 
 /// The tags of the signature header of `bytes` (this crate's own reader).
