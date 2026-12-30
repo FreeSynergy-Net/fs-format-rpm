@@ -20,13 +20,14 @@ use pgp::types::{KeyVersion, Password};
 #[allow(unused_imports)] // only the oracle rows use it
 pub use oracle::Oracle;
 
-/// The `name-version-release-arch` of the small package.
-pub const EXPECT: &str = "fs-sign-probe-1.0.0-1-noarch";
 /// The summary of the small package (a header text the tamper rows change).
 pub const SUMMARY: &str = "a small test package";
 /// The ask of most rows.
 pub const ASK: SignAsk<'static> = SignAsk {
-    expect: EXPECT,
+    name: "fs-sign-probe",
+    version: "1.0.0",
+    release: "1",
+    arch: "noarch",
     resign: false,
 };
 

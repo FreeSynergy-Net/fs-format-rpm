@@ -14,7 +14,7 @@ pub enum SignPackageError<E> {
     Unreadable,
     /// The input is larger than [`crate::SIGN_CEILING`], or a header passes a bound of the reader's default limits.
     TooLarge,
-    /// The package is not the expected `name-version-release-arch`.
+    /// The package is not the expected name, version, release and arch the build names (field by field).
     PackageUnexpected,
     /// The signature header carries a header signature (`RSA`, `DSA`, `OPENPGP`) or a header-and-payload one (`PGP`, `GPG`), and
     /// re-signing was not asked.

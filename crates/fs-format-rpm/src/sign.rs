@@ -3,7 +3,7 @@
 //! the new signature header. No file, no network, no clock, no key.
 //!
 //! # Guarantees
-//! 1. Order: the ceiling, the lead and both headers (the crate's own bounded reader), the expected `name-version-release-arch`, an earlier
+//! 1. Order: the ceiling, the lead and both headers (the crate's own bounded reader), the expected name, version, release and arch (field by field), an earlier
 //!    signature and the form of the signature header are judged BEFORE the signer is asked; a refusal there never reaches the signer.
 //! 2. The region handed to the signer is the header exactly as stored in the input (what the `rpm` tool hashes and verifies); the
 //!    answer's `signed_sha256` and the `SHA256` tag are the digest of that same slice.
@@ -44,8 +44,15 @@ pub trait HeaderSigner {
 /// What is asked of [`sign_package`] besides the bytes and the signer.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SignAsk<'a> {
-    /// The `name-version-release-arch` the build names; the header must say exactly that, checked before the signer is asked.
-    pub expect: &'a str,
+    /// The four fields of the package the build names; the header must say exactly these, FIELD BY FIELD (never one joined string: a
+    /// `-` inside a field could make two splits of one text equal), checked before the signer is asked.
+    pub name: &'a str,
+    /// The version the build names.
+    pub version: &'a str,
+    /// The release the build names.
+    pub release: &'a str,
+    /// The architecture the build names.
+    pub arch: &'a str,
     /// Re-sign: an input that carries a signature loses it and every earlier digest first (without it such an input is refused).
     pub resign: bool,
 }
@@ -82,10 +89,12 @@ pub fn sign_package<S: HeaderSigner>(
     let limits = Limits::default();
     let parts = split(input, limits).map_err(|refusal| refused(&refusal))?;
     let facts = package(&parts.header, limits).map_err(|refusal| refused(&refusal))?;
-    if format!(
-        "{}-{}-{}-{}",
-        facts.name, facts.version, facts.release, facts.arch
-    ) != ask.expect
+    if (
+        &facts.name[..],
+        &facts.version[..],
+        &facts.release[..],
+        &facts.arch[..],
+    ) != (ask.name, ask.version, ask.release, ask.arch)
     {
         return Err(SignPackageError::PackageUnexpected);
     }

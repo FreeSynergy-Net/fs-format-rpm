@@ -25,13 +25,44 @@ fn signer() -> TestSigner {
 #[test]
 fn another_package_is_refused_before_the_signer_is_asked() {
     let signer = signer();
-    for expect in [
-        "fs-sign-probe-1.0.1-noarch",
-        "fs-sign-probe-1.0.0-x86_64",
-        "fs-sign-probe-1.0.0-1-noarch",
-        "",
+    // one field wrong at a time, the old joined form of the name as the name, and a `-` moved between two fields
+    for ask in [
+        SignAsk {
+            version: "1.0.1",
+            ..ASK
+        },
+        SignAsk {
+            arch: "x86_64",
+            ..ASK
+        },
+        SignAsk {
+            release: "2",
+            ..ASK
+        },
+        SignAsk {
+            name: "fs-sign-probe-1.0.0",
+            release: "",
+            ..ASK
+        },
+        SignAsk {
+            name: "fs-sign-probe-1.0.0-1",
+            version: "",
+            release: "",
+            ..ASK
+        },
+        SignAsk {
+            name: "fs-sign",
+            version: "probe-1.0.0",
+            ..ASK
+        },
+        SignAsk {
+            name: "",
+            version: "",
+            release: "",
+            arch: "",
+            ..ASK
+        },
     ] {
-        let ask = SignAsk { expect, ..ASK };
         assert_eq!(
             sign_package(&unsigned(), &signer, &ask),
             Err(Refused::PackageUnexpected)
