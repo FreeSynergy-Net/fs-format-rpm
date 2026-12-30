@@ -70,6 +70,22 @@ pub(crate) const SIG_LONG_SIZE: u32 = 270;
 pub(crate) const SIG_LONG_PAYLOAD_SIZE: u32 = 271;
 pub(crate) const SIG_SHA256: u32 = 273;
 
+/// The tags of the signature header that only the signature insertion (feature `sign`) writes or judges.
+#[cfg(feature = "sign")]
+pub(crate) const SIG_REGION: u32 = 62;
+#[cfg(feature = "sign")]
+pub(crate) const SIG_DSA: u32 = 267;
+#[cfg(feature = "sign")]
+pub(crate) const SIG_RSA: u32 = 268;
+#[cfg(feature = "sign")]
+pub(crate) const SIG_OPENPGP: u32 = 278;
+#[cfg(feature = "sign")]
+pub(crate) const SIG_PGP: u32 = 1002;
+#[cfg(feature = "sign")]
+pub(crate) const SIG_GPG: u32 = 1005;
+#[cfg(feature = "sign")]
+pub(crate) const SIG_RESERVED_SPACE: u32 = 1008;
+
 /// The script tags that run as root: (script tag, interpreter tag) of each kind, in the order of [`crate::ScriptKind`].
 pub(crate) const SCRIPTS: [(u32, u32); 10] = [
     (1023, 1085),

@@ -4,9 +4,10 @@
 //! Guard for the reader (every bound is data, [`Limits`]; every name is judged before the caller sees it). The `Format` trait layer (a tree
 //! of the model in, these bytes out) is added when the kind of a package description exists.
 //!
-//! Never signs: a local build is for tests; signing belongs to the release step (`rpmsign`), a release is built from the tag only.
-//! Same input gives the same bytes. Bytes in, bytes out: no file, process or clock. Moved out of `fs-blueprint` (`rpm_spec.rs`). Written
-//! with AI help (Claude Sonnet 5.5).
+//! The writer never signs. The feature `sign` (off by default) INSERTS a header signature ([`sign_package`]): the format package judges
+//! the package and writes the signature header itself; the signer on the caller's side (the vault word `sign`) only signs the bounded
+//! header region and never sees the package otherwise. Same input gives the same bytes. Bytes in, bytes out: no file, process or clock. Moved out of `fs-blueprint` (`rpm_spec.rs`). Written
+//! with AI help (Claude Sonnet 5.5; the signature insertion: Claude Opus 5.5).
 //!
 //! # The reader
 //! [`read`] takes the bytes of a package that nobody vouches for and returns a [`Reading`]: the header facts (name, epoch, version,
@@ -44,6 +45,16 @@ mod reading;
 mod refusal;
 mod relations;
 mod scripts;
+#[cfg(feature = "sign")]
+mod sign;
+#[cfg(feature = "sign")]
+mod sign_refusal;
+#[cfg(feature = "sign")]
+mod signature_form;
+#[cfg(feature = "sign")]
+mod signature_header;
+#[cfg(feature = "sign")]
+mod signature_packet;
 mod tags;
 
 #[cfg(feature = "write")]
@@ -55,3 +66,9 @@ pub use read::read;
 pub use reading::{Entry, EntryKind, FileFlags, Payload, Reading, Script, ScriptKind};
 pub use refusal::{Bound, Refusal};
 pub use relations::{Comparison, Relation};
+#[cfg(feature = "sign")]
+pub use sign::{HeaderSigner, SIGN_CEILING, SignAsk, SignedPackage, sign_package};
+#[cfg(feature = "sign")]
+pub use sign_refusal::SignPackageError;
+#[cfg(feature = "sign")]
+pub use signature_packet::MAX_SIGNATURE_PACKET;
