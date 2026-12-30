@@ -12,6 +12,9 @@
 //! 4. resign not dropping the earlier signature (two `OPENPGP` strings, or the old legacy slot kept): the old key still verifies, or the
 //!    count of signatures is two;
 //! 5. skipping the oracle (a missing `rpmkeys` treated as a pass): the support asserts the tool is there.
+// The rpm tool (`rpmkeys`) is the oracle and exists on Linux only: on every other system these rows are not built and
+// `sign_oracle_skip.rs` names the skip (a missing `rpmkeys` on Linux still FAILS the row, never a silent pass).
+#![cfg(target_os = "linux")]
 
 mod signing;
 

@@ -3,7 +3,7 @@
 //! the new signature header. No file, no network, no clock, no key.
 //!
 //! # Guarantees
-//! 1. Order: the ceiling, the lead and both headers (the crate's own bounded reader), the expected `name-version-arch`, an earlier
+//! 1. Order: the ceiling, the lead and both headers (the crate's own bounded reader), the expected `name-version-release-arch`, an earlier
 //!    signature and the form of the signature header are judged BEFORE the signer is asked; a refusal there never reaches the signer.
 //! 2. The region handed to the signer is the header exactly as stored in the input (what the `rpm` tool hashes and verifies); the
 //!    answer's `signed_sha256` and the `SHA256` tag are the digest of that same slice.
@@ -31,6 +31,9 @@ pub trait HeaderSigner {
     /// Why the signer said no (passed through unchanged).
     type Failure;
 
+    /// The caller signs with the vault purpose `package` and answers a BINARY signature (signature type binary document, never a text
+    /// signature): the `rpm` tool verifies the header bytes, not a canonical text.
+    ///
     /// Signs `region` and answers ONE binary `OpenPGP` detached signature packet over it (signature type binary document).
     ///
     /// # Errors
@@ -41,7 +44,7 @@ pub trait HeaderSigner {
 /// What is asked of [`sign_package`] besides the bytes and the signer.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SignAsk<'a> {
-    /// The `name-version-arch` the build names; the header must say exactly that, checked before the signer is asked.
+    /// The `name-version-release-arch` the build names; the header must say exactly that, checked before the signer is asked.
     pub expect: &'a str,
     /// Re-sign: an input that carries a signature loses it and every earlier digest first (without it such an input is refused).
     pub resign: bool,
@@ -79,7 +82,11 @@ pub fn sign_package<S: HeaderSigner>(
     let limits = Limits::default();
     let parts = split(input, limits).map_err(|refusal| refused(&refusal))?;
     let facts = package(&parts.header, limits).map_err(|refusal| refused(&refusal))?;
-    if format!("{}-{}-{}", facts.name, facts.version, facts.arch) != ask.expect {
+    if format!(
+        "{}-{}-{}-{}",
+        facts.name, facts.version, facts.release, facts.arch
+    ) != ask.expect
+    {
         return Err(SignPackageError::PackageUnexpected);
     }
     let Form::Known { signed, kept } =

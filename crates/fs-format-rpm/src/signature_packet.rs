@@ -5,7 +5,7 @@
 //! 1. Exactly one packet: the packet length says the end, and the end is the end of the answer (no second packet, no trailing byte).
 //! 2. Only the signature packet (tag 2), version 4 or 6, signature type 0x00 (binary document); partial lengths and the old indeterminate
 //!    length are refused; at most [`MAX_SIGNATURE_PACKET`] bytes.
-//! 3. The legacy slot follows the key algorithm as the `rpm` tool reads it: RSA in `RPMSIGTAG_RSA`, DSA, ECDSA and EdDSA in
+//! 3. The legacy slot follows the key algorithm as the `rpm` tool reads it: RSA in `RPMSIGTAG_RSA`, DSA, ECDSA and `EdDSA` in
 //!    `RPMSIGTAG_DSA`, any other algorithm in no legacy slot.
 
 use crate::tags;

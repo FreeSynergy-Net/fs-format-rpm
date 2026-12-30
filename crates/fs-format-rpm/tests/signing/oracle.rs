@@ -78,12 +78,17 @@ impl Oracle {
         assert!(ok, "the oracle refused: {text}");
         for word in [
             "digests signatures OK",
-            "Header OpenPGP V4 EdDSA/SHA256 signature",
             "Header SHA256 digest: OK",
             "Payload SHA256 digest: OK",
         ] {
             assert!(text.contains(word), "no `{word}` in: {text}");
         }
+        // the wording of the signature line differs between rpm versions ("Header OpenPGP V4 EdDSA/SHA256 signature" or "Header V4 EdDSA/SHA256 Signature, key ID ...: OK"): judge the exit code above, the algorithm and the word signature, not one phrasing
+        let lower = text.to_ascii_lowercase();
+        assert!(
+            lower.contains("v4 eddsa/sha256 signature"),
+            "no EdDSA signature line in: {text}"
+        );
         assert!(!text.contains("NOKEY") && !text.contains("BAD"), "{text}");
     }
 
