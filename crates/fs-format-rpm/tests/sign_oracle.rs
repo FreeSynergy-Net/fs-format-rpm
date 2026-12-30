@@ -23,7 +23,7 @@ use sha2::{Digest, Sha256};
 use signing::{ASK, Oracle, SUMMARY, TestSigner, replaced, unsigned};
 
 fn hex(bytes: &[u8]) -> String {
-    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
+    bytes.iter().map(|octet| format!("{octet:02x}")).collect()
 }
 
 /// The tags of the signature header of `bytes` (this crate's own reader).
@@ -48,32 +48,32 @@ fn openpgp_count(bytes: &[u8]) -> u32 {
 fn a_signed_package_passes_the_rpm_tool() {
     let signer = TestSigner::new("Signing Row <row@example.invalid>");
     let input = unsigned();
-    let signed = sign_package(&input, &signer, &ASK).unwrap();
+    let package = sign_package(&input, &signer, &ASK).unwrap();
     let oracle = Oracle::trusting("good", &[signer.public()]);
-    oracle.accepts("signed", &signed.bytes);
+    oracle.accepts("signed", &package.bytes);
     let region = signer.region.borrow().clone();
     assert_eq!(signer.calls.get(), 1);
-    assert_eq!(signed.signed_sha256, hex(&Sha256::digest(&region)));
+    assert_eq!(package.signed_sha256, hex(&Sha256::digest(&region)));
     // the region is the header exactly as stored in the input and in the output
     let at = |haystack: &[u8]| haystack.windows(region.len()).position(|w| w == region);
-    assert!(at(&input).is_some() && at(&signed.bytes).is_some());
+    assert!(at(&input).is_some() && at(&package.bytes).is_some());
     assert!(
-        signed.bytes.ends_with(&input[at(&input).unwrap()..]),
+        package.bytes.ends_with(&input[at(&input).unwrap()..]),
         "header and payload are copied unchanged"
     );
     assert_eq!(
-        signed.bytes[..96],
+        package.bytes[..96],
         input[..96],
         "the lead is copied unchanged"
     );
-    let reading = read(&signed.bytes, Limits::default(), &|| false).unwrap();
+    let reading = read(&package.bytes, Limits::default(), &|| false).unwrap();
     assert_eq!(
         reading.signature.header_sha256.as_deref(),
-        Some(signed.signed_sha256.as_str())
+        Some(package.signed_sha256.as_str())
     );
     let content = input.len() - at(&input).unwrap();
     assert_eq!(reading.signature.size, Some(content as u64));
-    assert_eq!(openpgp_count(&signed.bytes), 1);
+    assert_eq!(openpgp_count(&package.bytes), 1);
     assert_eq!(
         reading.signature.tags,
         vec![62, 267, 269, 273, 278, 1000, 1008],
@@ -89,20 +89,20 @@ fn a_signed_package_passes_the_rpm_tool() {
 #[test]
 fn another_key_a_changed_payload_and_a_changed_header_are_refused() {
     let signer = TestSigner::new("Signing Row <row@example.invalid>");
-    let signed = sign_package(&unsigned(), &signer, &ASK).unwrap().bytes;
+    let package = sign_package(&unsigned(), &signer, &ASK).unwrap().bytes;
     let other = TestSigner::new("Other Row <other@example.invalid>");
     let wrong_key = Oracle::trusting("wrong-key", &[other.public()]);
-    let text = wrong_key.refuses("signed", &signed);
+    let text = wrong_key.refuses("signed", &package);
     assert!(text.contains("NOKEY"), "{text}");
     let oracle = Oracle::trusting("tamper", &[signer.public()]);
-    let mut payload = signed.clone();
+    let mut payload = package.clone();
     let last = payload.len() - 1;
     payload[last] ^= 0x01;
     oracle.refuses("payload", &payload);
     let changed = SUMMARY.replace("small", "smalL");
-    let header = replaced(&signed, SUMMARY.as_bytes(), changed.as_bytes());
+    let header = replaced(&package, SUMMARY.as_bytes(), changed.as_bytes());
     oracle.refuses("header", &header);
-    oracle.accepts("signed", &signed);
+    oracle.accepts("signed", &package);
 }
 
 #[test]
